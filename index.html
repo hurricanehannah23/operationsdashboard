@@ -845,7 +845,7 @@ const DEFAULTS = {
   dataService: "",                      // Cloudflare Worker URL; when set, every API call goes through it
   efmLow: 500, efmHigh: 1000, aEFM: false, showEFM: true,
   tz: "UTC", pollL: 30, pollW: 60, demo: 0,
-  window: 30, buffer: 5, aC2G: true, aC2C: true, aNear: false, ringOff: [],
+  window: 15, buffer: 5, aC2G: true, aC2C: true, aNear: false, ringOff: [],
   units: "kt", sfcMax: 30, aSfc: true, aAgl: true, towers: "", ksc: "", ccsfs: "", repeat: 15,
   wthr: { pk:{watch:null, strong:35, damaging:50}, avg:{watch:18, strong:null, damaging:null} },
   sound: true, notif: true, vib: true,
@@ -2412,17 +2412,37 @@ function renderTrop(){ const bucket=Math.floor(Date.now()/(30*60000));
 /* ---- XMR sounding ---- */
 const snd = { stn:"KXMR", prof:null, valid:0, at:0, err:"", timer:0, src:"" };
 const ymdh = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}00`;
+// Iowa State's sounding archive: a CSV of every level of every launch in a time range (catches special launches, not just 00Z/12Z)
+function parseRaobCsv(txt){ const L=String(txt||"").trim().split(/\r?\n/); if(L.length<2) return null;
+  const H=L[0].split(",").map(h=>h.trim().toLowerCase()), col=(...n)=>H.findIndex(h=>n.some(x=>h===x||h.startsWith(x)));
+  const iV=col("validutc","valid"), iP=col("pressure_mb","pres"), iZ=col("height_m","hght"), iT=col("tmpc"), iD=col("dwpc"), iDir=col("drct"), iS=col("speed_kts","sknt");
+  if(iV<0||iP<0) return null; const by=new Map();
+  for(const line of L.slice(1)){ const c=line.split(","); const v=(c[iV]||"").trim(); if(!v) continue;
+    const g=by.get(v)||[]; g.push({pres:num(c[iP]), hght:iZ<0?null:num(c[iZ]), tmpc:iT<0?null:num(c[iT]), dwpc:iD<0?null:num(c[iD]), drct:iDir<0?null:num(c[iDir]), sknt:iS<0?null:num(c[iS])}); by.set(v,g); }
+  const toT=v=>Date.parse(v.replace(" ","T").replace(/(\+00:?00)?$/,"")+(/[zZ]$/.test(v)?"":"Z"));
+  const best=[...by.entries()].filter(([,g])=>g.filter(l=>l.pres!=null&&l.tmpc!=null).length>5).sort((a,b)=>toT(b[0])-toT(a[0]))[0];
+  return best? {valid:new Date(toT(best[0])).toISOString(), profile:best[1]} : null; }
+async function getTextExt(url){ if(IN_CLAUDE && !BR.ok) throw new Error("Open this dashboard in the Claude desktop app to load this");
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),25000);
+  try{ const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.text(); } finally{ clearTimeout(to); } }
+const isoMin = d => d.toISOString().slice(0,16)+"Z";
 async function pollSnd(){ clearTimeout(snd.timer);
-  try{ let got=null, src="";
-    let t=new Date(); t.setUTCMinutes(0,0,0); t.setUTCHours(t.getUTCHours()>=12?12:0);
-    for(let i=0;i<4 && !got;i++){ const url=`https://mesonet.agron.iastate.edu/json/raob.py?station=${snd.stn}&ts=${ymdh(t)}`;
-      try{ const j=await getExt(url); const p=(j.profiles||[])[0]; if(p && (p.profile||[]).length>5){ got=p; src="Iowa Environmental Mesonet"; } }catch(e){ if(i===0 && SNAP.on){ const f=await snapFeed("raob"); const p=(f.rows||[])[0]; if(p){ got=p; src="GitHub Actions collector"; } } else if(i===0) throw e; }
-      t=new Date(+t-12*3600e3); }
-    if(!got) throw new Error("No recent sounding found for "+snd.stn);
-    snd.prof=(got.profile||[]).map(l=>({p:num(l.pres), z:num(l.hght), t:num(l.tmpc), td:num(l.dwpc), dir:num(l.drct), kt:num(l.sknt)})).filter(l=>l.p!=null).sort((a,b)=>b.p-a.p);
+  try{ let got=null, src="", errs=[];
+    // 1) the archive's CSV over the last 2 days, newest launch wins
+    try{ const ets=new Date(), sts=new Date(+ets-48*3600e3);
+      got=parseRaobCsv(await getTextExt(`https://mesonet.agron.iastate.edu/cgi-bin/request/raob.py?station=${snd.stn}&sts=${isoMin(sts)}&ets=${isoMin(ets)}`)); if(got) src="Iowa Environmental Mesonet"; }
+    catch(e){ errs.push(e.message||String(e)); }
+    // 2) the JSON service at the synoptic times
+    if(!got){ let t=new Date(); t.setUTCMinutes(0,0,0); t.setUTCHours(t.getUTCHours()>=12?12:0);
+      for(let i=0;i<4 && !got;i++){ try{ const j=await getExt(`https://mesonet.agron.iastate.edu/json/raob.py?station=${snd.stn}&ts=${ymdh(t)}`); const p=(j.profiles||[])[0]; if(p && (p.profile||[]).length>5){ got=p; src="Iowa Environmental Mesonet"; } }catch(e){ errs.push(e.message||String(e)); break; }
+        t=new Date(+t-12*3600e3); } }
+    // 3) the copy the GitHub collector saved
+    if(!got && SNAP.on){ try{ const f=await snapFeed("raob"); const p=(f.rows||[])[0]; if(p && (p.profile||[]).length>5){ got=p; src="GitHub Actions collector"; } }catch(e){ errs.push(e.message||String(e)); } }
+    if(!got) throw new Error(errs.length? "Couldn't reach the sounding archive ("+errs[0]+")" : "No sounding for "+snd.stn+" in the last 2 days");
+    snd.prof=(got.profile||[]).map(l=>({p:num(l.pres), z:num(l.hght), t:num(l.tmpc), td:num(l.dwpc), dir:num(l.drct), kt:num(l.sknt)})).filter(l=>l.p!=null&&l.p>0).sort((a,b)=>b.p-a.p);
     snd.valid=Date.parse(got.valid); snd.at=Date.now(); snd.err=""; snd.src=src; }
   catch(e){ snd.err=e.message||String(e); }
-  renderSnd(); snd.timer=setTimeout(pollSnd, 30*60000); }
+  renderSnd(); snd.timer=setTimeout(pollSnd, 20*60000); }
 // thermodynamics
 const C2K=t=>t+273.15, esat=tc=>6.112*Math.exp(17.67*tc/(tc+243.5)), mixr=(tc,p)=>{ const e=esat(tc); return 0.622*e/(p-e); };
 function moistStep(tk,p,dp){ const Rd=287.04, cp=1005.7, L=2.501e6, eps=0.622, rs=mixr(tk-273.15,p);
