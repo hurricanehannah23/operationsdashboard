@@ -208,7 +208,7 @@ body.wall .alert .t{font-size:17px}
 .tb:empty{display:none}
 .tb.warn{background:var(--warn);color:#1a1004} .tb.strong{background:var(--strong);color:#1a1004} .tb.crit{background:var(--crit);color:#fff} .tb.info{background:var(--info);color:#06121c}
 .dash:not(.on){display:none}
-body.wall .tabs, body.wall #dashT, body.wall #dashA, body.wall #dashD, body.wall #dashTr, body.wall #dashSnd, body.wall #dashLn{display:none!important}
+body.wall .tabs, body.wall #dashT, body.wall #dashA, body.wall #dashD, body.wall #dashTr, body.wall #dashSnd, body.wall #dashLn, body.wall #dashCv{display:none!important}
 body.wall #dash{display:block!important}
 /* temperature tab */
 .ttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px}
@@ -242,6 +242,14 @@ body:not(.wall) .dash > section.sized > .obs, body:not(.wall) .dash > section.si
 .afdjump{display:flex;flex-wrap:wrap;gap:4px}
 .afdjump button{font-size:12px}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
+.convs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:14px}
+.conv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 14px}
+.conv h3{grid-column:1/-1;margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.conv label{display:grid;gap:4px;font:600 13px var(--f-mono);color:var(--muted)}
+.conv input{width:100%;font:600 22px/1.2 var(--f-mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--fg)}
+.conv input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.conv .eq{color:var(--dim);font-size:20px;padding-bottom:10px}
+.conv .cx{grid-column:1/-1;color:var(--muted);font:12px var(--f-mono)} .conv .cx:empty{display:none}
 .windTable th,.windTable td{padding:6px 6px} .windTable th{font-size:10.5px;letter-spacing:.05em} .windTable td{font-size:12.5px}
 .qzbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
 .qzbar .ldl{margin-right:4px} .qzbar .btn.on{border-color:var(--accent);color:var(--fg);background:color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -529,6 +537,7 @@ body.wall .stile .sv{font-size:24px}
   <button type="button" role="tab" class="tab" data-tab="trop" id="tab-trop" aria-selected="false"><span>Tropical</span><span class="tb" id="tbTr"></span></button>
   <button type="button" role="tab" class="tab" data-tab="snd" id="tab-snd" aria-selected="false"><span>XMR Sounding</span><span class="tb" id="tbSnd"></span></button>
   <button type="button" role="tab" class="tab" data-tab="launch" id="tab-launch" aria-selected="false"><span>Launches</span><span class="tb" id="tbLn"></span></button>
+  <button type="button" role="tab" class="tab" data-tab="conv" id="tab-conv" aria-selected="false"><span>Conversions</span></button>
 </nav>
 <div class="layouttop" id="layoutTop" role="region" aria-label="Layout editing">
   <span><b>Layout mode</b> · drag cards to move them, drag a corner to resize</span>
@@ -748,6 +757,25 @@ body.wall .stile .sv{font-size:24px}
   <section class="panel" id="launchCard">
     <div class="ph"><h2>Upcoming launches · Cape Canaveral &amp; KSC</h2><span class="meta" id="lnMeta">--</span><a class="btn sm qlink" href="https://www.patrick.spaceforce.mil/" target="_blank" rel="noopener noreferrer">SLD 45 <span aria-hidden="true">↗</span></a></div>
     <div class="obs" id="lnBody"></div>
+  </section>
+</div>
+
+<div class="dash" id="dashCv" data-tab="conv" role="tabpanel" aria-labelledby="tab-conv">
+  <section class="panel" id="convCard">
+    <div class="ph"><h2>Unit conversions</h2><span class="meta">type in either box</span></div>
+    <div class="convs">
+      <div class="conv"><h3>Temperature</h3>
+        <label>°F <input type="number" inputmode="decimal" step="any" data-c="t" data-u="f" aria-label="Degrees Fahrenheit"></label><span class="eq">⇄</span>
+        <label>°C <input type="number" inputmode="decimal" step="any" data-c="t" data-u="c" aria-label="Degrees Celsius"></label></div>
+      <div class="conv"><h3>Wind speed</h3>
+        <label>kt <input type="number" inputmode="decimal" step="any" data-c="s" data-u="kt" aria-label="Knots"></label><span class="eq">⇄</span>
+        <label>mph <input type="number" inputmode="decimal" step="any" data-c="s" data-u="mph" aria-label="Miles per hour"></label>
+        <div class="cx" id="cvSpeedX"></div></div>
+      <div class="conv"><h3>Height / distance</h3>
+        <label>ft <input type="number" inputmode="decimal" step="any" data-c="h" data-u="ft" aria-label="Feet"></label><span class="eq">⇄</span>
+        <label>m <input type="number" inputmode="decimal" step="any" data-c="h" data-u="m" aria-label="Meters"></label>
+        <div class="cx" id="cvHgtX"></div></div>
+    </div>
   </section>
 </div>
 
@@ -2348,8 +2376,8 @@ function renderAfd(){ const off=(S.afdOffice||"MLB").toUpperCase();
 function markAfdSeen(){ if(afd.id && afd.seen!==afd.id){ afd.seen=afd.id; try{ localStorage.setItem("45ws_afd_seen",afd.id); }catch(e){} } }
 
 /* ===== Tabs ===== */
-let curTab = (()=>{ try{ const t=localStorage.getItem("45ws_tab"); return ["lw","temp","admin","afd","trop","snd","launch"].includes(t)? t : "lw"; }catch(e){ return "lw"; } })();
-function setTab(t){ if(!["lw","temp","admin","afd","trop","snd","launch"].includes(t)) t="lw"; curTab=t;
+let curTab = (()=>{ try{ const t=localStorage.getItem("45ws_tab"); return ["lw","temp","admin","afd","trop","snd","launch","conv"].includes(t)? t : "lw"; }catch(e){ return "lw"; } })();
+function setTab(t){ if(!["lw","temp","admin","afd","trop","snd","launch","conv"].includes(t)) t="lw"; curTab=t;
   for(const b of document.querySelectorAll(".tab")){ const on=b.dataset.tab===t; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1; }
   for(const [k,box] of Object.entries(TABBOX)) box.classList.toggle("on", k===t);
   try{ localStorage.setItem("45ws_tab",t); }catch(e){}
@@ -2556,6 +2584,18 @@ function renderLaunch(){ const now=Date.now(), list=ll.list.filter(L=>Date.parse
   renderXBadges(); }
 setInterval(()=>{ if(!X_READY) return; const now=Date.now(); document.querySelectorAll("#lnBody .tm[data-net]").forEach(e=>{ e.textContent=tminus(+e.dataset.net-now); }); if(Date.now()%15000<1000) { renderXBadges(); if(curTab==="launch") renderLaunch(); } }, 1000);
 
+/* ---- Unit conversions ---- */
+const CONV = { t:{f:{to:v=>(v-32)*5/9, other:"c", d:1}, c:{to:v=>v*9/5+32, other:"f", d:1}},
+               s:{kt:{to:v=>v*1.150779, other:"mph", d:1}, mph:{to:v=>v/1.150779, other:"kt", d:1}},
+               h:{ft:{to:v=>v*0.3048, other:"m", d:1}, m:{to:v=>v/0.3048, other:"ft", d:0}} };
+const rnd=(v,d)=>{ const x=Math.round(v*10**d)/10**d; return String(x); };
+document.querySelectorAll(".conv input").forEach(inp=>inp.addEventListener("input",()=>{ const g=inp.dataset.c, u=inp.dataset.u, c=CONV[g][u], o=document.querySelector(`.conv input[data-c="${g}"][data-u="${c.other}"]`);
+  const v=parseFloat(inp.value); o.value = Number.isFinite(v)? rnd(c.to(v), c.d) : "";
+  if(g==="s"){ const kt = Number.isFinite(v)? (u==="kt"? v : v/1.150779) : null; $("#cvSpeedX").textContent = kt==null? "" : `= ${rnd(kt*0.514444,1)} m/s · ${rnd(kt*1.852,1)} km/h`; }
+  if(g==="h"){ const ft = Number.isFinite(v)? (u==="ft"? v : v/0.3048) : null; $("#cvHgtX").textContent = ft==null? "" : `= ${rnd(ft/6076.12,2)} NM · ${rnd(ft/5280,2)} mi · ${rnd(ft*0.0003048,2)} km`; }
+  try{ sessionStorage.setItem("45ws_conv_"+g, JSON.stringify([u, inp.value])); }catch(e){} }));
+for(const g of ["t","s","h"]){ try{ const x=JSON.parse(sessionStorage.getItem("45ws_conv_"+g)||"null"); if(x){ const inp=document.querySelector(`.conv input[data-c="${g}"][data-u="${x[0]}"]`); if(inp){ inp.value=x[1]; inp.dispatchEvent(new Event("input")); } } }catch(e){} }
+
 function renderXBadges(){ if(!X_READY) return; const tb=$("#tbTr"), sb=$("#tbSnd"), lb=$("#tbLn"); if(!tb) return;
   const n=trop.storms.length, near=trop.storms.map(stormNm).filter(d=>d!=null).sort((a,b)=>a-b)[0];
   tb.textContent = n? `${n} active` : ""; tb.className="tb"+(n? (near!=null&&near<=200?" crit":near!=null&&near<=500?" warn":" info") : "");
@@ -2570,9 +2610,9 @@ function initX(){ renderTrop(); renderSnd(); renderLaunch(); setTimeout(()=>{ po
 const LAYOUT_KEY="45ws_layout_v1";
 const CARDS={lightPanel:"Data viewer", ringsCard:"Ring status", logCard:"Strike log", tdCard:"Tower detail", tmapCard:"Wind tower map", netCard:"Wind trend", "wp-KSC":"Kennedy towers", "wp-CCSFS":"Cape towers", "wp-OTHER":"Other towers", evPanel:"Event log",
   tempCard:"Tower temperatures", fcCard:"NWS forecast lows", tTrendCard:"Temperature trend", metarCard:"METARs", tafCard:"TAFs", afdCard:"Forecast discussion",
-  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", smgCard:"SMG Skew-T image", launchCard:"Launch schedule"};
-const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", smgCard:"snd", launchCard:"launch"};
-const TABBOX={lw:$("#dash"), temp:$("#dashT"), admin:$("#dashA"), afd:$("#dashD"), trop:$("#dashTr"), snd:$("#dashSnd"), launch:$("#dashLn")};
+  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", smgCard:"SMG Skew-T image", launchCard:"Launch schedule", convCard:"Unit conversions"};
+const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", smgCard:"snd", launchCard:"launch", convCard:"conv"};
+const TABBOX={lw:$("#dash"), temp:$("#dashT"), admin:$("#dashA"), afd:$("#dashD"), trop:$("#dashTr"), snd:$("#dashSnd"), launch:$("#dashLn"), conv:$("#dashCv")};
 const boxOf = id => TABBOX[CARD_TAB[id]||"lw"];
 const LAYOUT_DEF={order:Object.keys(CARDS), span:{lightPanel:6, ringsCard:6, logCard:12, tdCard:6, tmapCard:6, "wp-KSC":6, "wp-CCSFS":6, tempCard:7, fcCard:5, metarCard:6, tafCard:6, tropCard:6, twoCard:6, skewCard:7, sidxCard:5}, h:{}, hide:[]};
 let LAY=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LAYOUT_KEY)||"null"); if(o && Array.isArray(o.order)) return {order:o.order, span:o.span||{}, h:o.h||{}, hide:o.hide||[]}; }catch(e){} return structuredClone(LAYOUT_DEF); })();
