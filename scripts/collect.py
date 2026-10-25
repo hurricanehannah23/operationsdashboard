@@ -220,15 +220,44 @@ def nhc_storms(now):
 
 
 def raob(now):
-    """Latest Cape Canaveral (XMR) sounding from the Iowa Environmental Mesonet."""
-    t = now.replace(minute=0, second=0, microsecond=0, hour=12 if now.hour >= 12 else 0)
-    for _ in range(4):
-        d = get(API["iem"], "/json/raob.py", f"station=KXMR&ts={t.strftime('%Y%m%d%H%M')}")
-        p = (d or {}).get("profiles", [])
-        if p and len(p[0].get("profile", [])) > 5:
-            return {"rows": p[:1]}
-        t -= timedelta(hours=12)
-    raise RuntimeError("No recent XMR sounding")
+    """Newest Cape Canaveral (XMR) sounding in the last 2 days from the Iowa Environmental Mesonet archive (CSV)."""
+    sts, ets = (now - timedelta(hours=48)).strftime("%Y-%m-%dT%H:%MZ"), now.strftime("%Y-%m-%dT%H:%MZ")
+    r = requests.get(API["iem"] + "/cgi-bin/request/raob.py", params={"station": "KXMR", "sts": sts, "ets": ets},
+                     headers={"User-Agent": HEADERS["User-Agent"]}, timeout=60)
+    r.raise_for_status()
+    lines = [l for l in r.text.strip().splitlines() if l.strip()]
+    if len(lines) < 2:
+        raise RuntimeError("No XMR sounding in the last 2 days")
+    head = [h.strip().lower() for h in lines[0].split(",")]
+
+    def col(*names):
+        for i, h in enumerate(head):
+            if any(h == n or h.startswith(n) for n in names):
+                return i
+        return -1
+
+    iv, ip, iz, it, idp, idr, isp = (col("validutc", "valid"), col("pressure_mb", "pres"), col("height_m", "hght"),
+                                     col("tmpc"), col("dwpc"), col("drct"), col("speed_kts", "sknt"))
+
+    def num(c, i):
+        try:
+            return float(c[i]) if i >= 0 and c[i].strip() not in ("", "M") else None
+        except (ValueError, IndexError):
+            return None
+
+    by = {}
+    for line in lines[1:]:
+        c = line.split(",")
+        v = c[iv].strip() if iv >= 0 and iv < len(c) else ""
+        if v:
+            by.setdefault(v, []).append({"pres": num(c, ip), "hght": num(c, iz), "tmpc": num(c, it), "dwpc": num(c, idp),
+                                         "drct": num(c, idr), "sknt": num(c, isp)})
+    good = [(v, g) for v, g in by.items() if sum(1 for l in g if l["pres"] and l["tmpc"] is not None) > 5]
+    if not good:
+        raise RuntimeError("No complete XMR sounding in the last 2 days")
+    v, g = max(good, key=lambda x: x[0])
+    valid = v.replace(" ", "T")[:19] + "Z"
+    return {"rows": [{"station": "KXMR", "valid": valid, "profile": g}]}
 
 
 LAUNCH_EVERY_MIN = 30   # the free Launch Library allows about 15 requests an hour
