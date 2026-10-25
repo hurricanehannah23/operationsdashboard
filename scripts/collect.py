@@ -23,6 +23,7 @@ API = {
     "avwx":  "https://aviationweather.gov",
     "nhc":   "https://www.nhc.noaa.gov",
     "iem":   "https://mesonet.agron.iastate.edu",
+    "spc":   "https://www.spc.noaa.gov",
     "ll":    "https://ll.thespacedevs.com",
 }
 STATIONS = os.environ.get("WX_STATIONS", "KXMR,KTTS,KCOF,KMLB")
@@ -220,6 +221,40 @@ def nhc_storms(now):
 
 
 def raob(now):
+    """Newest Cape Canaveral (XMR) sounding: Iowa Environmental Mesonet archive first, then SPC's observed soundings."""
+    try:
+        return raob_iem(now)
+    except Exception as e:
+        first = str(e)
+    try:
+        return raob_spc(now)
+    except Exception as e:
+        raise RuntimeError(f"IEM: {first}; SPC: {e}")
+
+
+def raob_spc(now):
+    t = now.replace(minute=0, second=0, microsecond=0, hour=12 if now.hour >= 12 else 0)
+    for _ in range(4):
+        r = requests.get(API["spc"] + f"/exper/soundings/{t.strftime('%y%m%d%H')}_OBS/XMR.txt", headers=HEADERS, timeout=40)
+        if r.ok and "%RAW%" in r.text:
+            prof = []
+            for line in r.text.split("%RAW%")[1].split("%END%")[0].splitlines():
+                c = [x.strip() for x in line.split(",")]
+                if len(c) < 6:
+                    continue
+                try:
+                    v = [float(x) for x in c[:6]]
+                except ValueError:
+                    continue
+                v = [None if x <= -9998 else x for x in v]
+                prof.append({"pres": v[0], "hght": v[1], "tmpc": v[2], "dwpc": v[3], "drct": v[4], "sknt": v[5]})
+            if sum(1 for l in prof if l["tmpc"] is not None) > 5:
+                return {"rows": [{"station": "KXMR", "valid": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "profile": prof, "source": "SPC"}]}
+        t -= timedelta(hours=12)
+    raise RuntimeError("no XMR sounding at SPC in the last 2 days")
+
+
+def raob_iem(now):
     """Newest Cape Canaveral (XMR) sounding in the last 2 days from the Iowa Environmental Mesonet archive (CSV)."""
     sts, ets = (now - timedelta(hours=48)).strftime("%Y-%m-%dT%H:%MZ"), now.strftime("%Y-%m-%dT%H:%MZ")
     r = requests.get(API["iem"] + "/cgi-bin/request/raob.py", params={"station": "KXMR", "sts": sts, "ets": ets},
