@@ -735,6 +735,13 @@ body.wall .stile .sv{font-size:24px}
     <div class="kvs sidx" id="sidxBody"></div>
     <div class="tablewrap"><table id="sndTable"><thead><tr><th>mb</th><th>Hgt ft</th><th>T °C</th><th>Td °C</th><th>Dir</th><th>kt</th></tr></thead><tbody></tbody></table></div>
   </section>
+  <section class="panel" id="smgCard">
+    <div class="ph"><h2>NWS Spaceflight Meteorology Group · latest KXMR Skew-T</h2><span class="meta" id="smgMeta"></span>
+      <a class="btn sm qlink" href="https://weather.gov/smg/KSCSNDG" target="_blank" rel="noopener noreferrer">Latest ↗</a>
+      <a class="btn sm qlink" href="https://weather.gov/smg/SNDG9AM" target="_blank" rel="noopener noreferrer">Early AM ↗</a>
+      <a class="btn sm qlink" href="https://weather.gov/smg/SNDG21PM" target="_blank" rel="noopener noreferrer">Afternoon ↗</a></div>
+    <div class="pb"><img id="smgImg" class="twoimg" alt="Latest KXMR mission-support Skew-T from the NWS Spaceflight Meteorology Group" onerror="this.hidden=true;document.getElementById('smgMeta').textContent='Image not available right now'" onload="this.hidden=false;document.getElementById('smgMeta').textContent='image from weather.gov/smg'"></div>
+  </section>
 </div>
 
 <div class="dash" id="dashLn" data-tab="launch" role="tabpanel" aria-labelledby="tab-launch">
@@ -2422,6 +2429,11 @@ function parseRaobCsv(txt){ const L=String(txt||"").trim().split(/\r?\n/); if(L.
   const toT=v=>Date.parse(v.replace(" ","T").replace(/(\+00:?00)?$/,"")+(/[zZ]$/.test(v)?"":"Z"));
   const best=[...by.entries()].filter(([,g])=>g.filter(l=>l.pres!=null&&l.tmpc!=null).length>5).sort((a,b)=>toT(b[0])-toT(a[0]))[0];
   return best? {valid:new Date(toT(best[0])).toISOString(), profile:best[1]} : null; }
+// SPC observed-sounding text (SHARPpy "spc" format): %RAW% lines of pres, hght, temp, dwpt, wdir, wspd; -9999 = missing
+function parseSpcTxt(txt, valid){ const m=String(txt||"").split("%RAW%")[1]; if(!m) return null; const prof=[];
+  for(const line of m.split("%END%")[0].split(/\r?\n/)){ const c=line.split(",").map(x=>parseFloat(x)); if(c.length<6||!Number.isFinite(c[0])) continue;
+    const v=x=>x<=-9998? null : x; prof.push({pres:v(c[0]), hght:v(c[1]), tmpc:v(c[2]), dwpc:v(c[3]), drct:v(c[4]), sknt:v(c[5])}); }
+  return prof.filter(l=>l.tmpc!=null).length>5? {valid, profile:prof} : null; }
 async function getTextExt(url){ if(IN_CLAUDE && !BR.ok) throw new Error("Open this dashboard in the Claude desktop app to load this");
   const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),25000);
   try{ const r=await fetch(url,{signal:ctl.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.text(); } finally{ clearTimeout(to); } }
@@ -2436,12 +2448,18 @@ async function pollSnd(){ clearTimeout(snd.timer);
     if(!got){ let t=new Date(); t.setUTCMinutes(0,0,0); t.setUTCHours(t.getUTCHours()>=12?12:0);
       for(let i=0;i<4 && !got;i++){ try{ const j=await getExt(`https://mesonet.agron.iastate.edu/json/raob.py?station=${snd.stn}&ts=${ymdh(t)}`); const p=(j.profiles||[])[0]; if(p && (p.profile||[]).length>5){ got=p; src="Iowa Environmental Mesonet"; } }catch(e){ errs.push(e.message||String(e)); break; }
         t=new Date(+t-12*3600e3); } }
-    // 3) the copy the GitHub collector saved
+    // 3) SPC's observed soundings (00Z and 12Z)
+    if(!got){ let t=new Date(); t.setUTCMinutes(0,0,0); t.setUTCHours(t.getUTCHours()>=12?12:0);
+      for(let i=0;i<4 && !got;i++){ const ds=`${String(t.getUTCFullYear()).slice(2)}${pad(t.getUTCMonth()+1)}${pad(t.getUTCDate())}${pad(t.getUTCHours())}`;
+        try{ got=parseSpcTxt(await getTextExt(`https://www.spc.noaa.gov/exper/soundings/${ds}_OBS/XMR.txt`), t.toISOString()); if(got) src="Storm Prediction Center"; }catch(e){ errs.push(e.message||String(e)); break; }
+        t=new Date(+t-12*3600e3); } }
+    // 4) the copy the GitHub collector saved
     if(!got && SNAP.on){ try{ const f=await snapFeed("raob"); const p=(f.rows||[])[0]; if(p && (p.profile||[]).length>5){ got=p; src="GitHub Actions collector"; } }catch(e){ errs.push(e.message||String(e)); } }
-    if(!got) throw new Error(errs.length? "Couldn't reach the sounding archive ("+errs[0]+")" : "No sounding for "+snd.stn+" in the last 2 days");
+    if(!got) throw new Error("No XMR sounding data found in the Iowa State archive or at SPC for the last 2 days"+(errs.length? " ("+errs[errs.length-1]+")" : "")+". The SMG Skew-T image below is still available.");
     snd.prof=(got.profile||[]).map(l=>({p:num(l.pres), z:num(l.hght), t:num(l.tmpc), td:num(l.dwpc), dir:num(l.drct), kt:num(l.sknt)})).filter(l=>l.p!=null&&l.p>0).sort((a,b)=>b.p-a.p);
     snd.valid=Date.parse(got.valid); snd.at=Date.now(); snd.err=""; snd.src=src; }
   catch(e){ snd.err=e.message||String(e); }
+  const im=$("#smgImg"); if(im) im.src="https://www.weather.gov/images/smg/KSCSNDG.GIF?t="+Math.floor(Date.now()/600000);
   renderSnd(); snd.timer=setTimeout(pollSnd, 20*60000); }
 // thermodynamics
 const C2K=t=>t+273.15, esat=tc=>6.112*Math.exp(17.67*tc/(tc+243.5)), mixr=(tc,p)=>{ const e=esat(tc); return 0.622*e/(p-e); };
@@ -2552,8 +2570,8 @@ function initX(){ renderTrop(); renderSnd(); renderLaunch(); setTimeout(()=>{ po
 const LAYOUT_KEY="45ws_layout_v1";
 const CARDS={lightPanel:"Data viewer", ringsCard:"Ring status", logCard:"Strike log", tdCard:"Tower detail", tmapCard:"Wind tower map", netCard:"Wind trend", "wp-KSC":"Kennedy towers", "wp-CCSFS":"Cape towers", "wp-OTHER":"Other towers", evPanel:"Event log",
   tempCard:"Tower temperatures", fcCard:"NWS forecast lows", tTrendCard:"Temperature trend", metarCard:"METARs", tafCard:"TAFs", afdCard:"Forecast discussion",
-  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", launchCard:"Launch schedule"};
-const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", launchCard:"launch"};
+  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", smgCard:"SMG Skew-T image", launchCard:"Launch schedule"};
+const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", smgCard:"snd", launchCard:"launch"};
 const TABBOX={lw:$("#dash"), temp:$("#dashT"), admin:$("#dashA"), afd:$("#dashD"), trop:$("#dashTr"), snd:$("#dashSnd"), launch:$("#dashLn")};
 const boxOf = id => TABBOX[CARD_TAB[id]||"lw"];
 const LAYOUT_DEF={order:Object.keys(CARDS), span:{lightPanel:6, ringsCard:6, logCard:12, tdCard:6, tmapCard:6, "wp-KSC":6, "wp-CCSFS":6, tempCard:7, fcCard:5, metarCard:6, tafCard:6, tropCard:6, twoCard:6, skewCard:7, sidxCard:5}, h:{}, hide:[]};
