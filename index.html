@@ -208,7 +208,7 @@ body.wall .alert .t{font-size:17px}
 .tb:empty{display:none}
 .tb.warn{background:var(--warn);color:#1a1004} .tb.strong{background:var(--strong);color:#1a1004} .tb.crit{background:var(--crit);color:#fff} .tb.info{background:var(--info);color:#06121c}
 .dash:not(.on){display:none}
-body.wall .tabs, body.wall #dashT, body.wall #dashA, body.wall #dashD, body.wall #dashTr, body.wall #dashSnd, body.wall #dashLn, body.wall #dashCv, body.wall #dashAdv{display:none!important}
+body.wall .tabs, body.wall #dashT, body.wall #dashA, body.wall #dashD, body.wall #dashTr, body.wall #dashSnd, body.wall #dashLn, body.wall #dashCv{display:none!important}
 body.wall #dash{display:block!important}
 /* temperature tab */
 .ttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px}
@@ -242,21 +242,6 @@ body:not(.wall) .dash > section.sized > .obs, body:not(.wall) .dash > section.si
 .afdjump{display:flex;flex-wrap:wrap;gap:4px}
 .afdjump button{font-size:12px}
 .empty{color:var(--muted);font-size:13px;padding:8px 0}
-/* advisories board */
-.advboard{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.05fr);gap:22px 28px;padding:16px 18px 20px}
-@media (max-width:1100px){ .advboard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} } @media (max-width:700px){ .advboard{grid-template-columns:minmax(0,1fr)} }
-.acol h3{margin:0 0 10px;text-align:center;font-size:20px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg)} .acol h3.h2nd{margin-top:22px}
-.alegend{display:flex;justify-content:center;gap:18px;margin:-4px 0 12px;font-weight:600} .alegend span{display:inline-flex;align-items:center;gap:6px} .alegend i{width:20px;height:16px;border-radius:4px;display:inline-block}
-.ahd{font-weight:700;font-size:15px;margin:14px 0 6px;color:var(--fg)}
-.arow{display:flex;align-items:center;gap:8px;margin:0 0 9px}
-.arow .an{flex:0 0 46%;font-weight:700;font-size:14px;color:var(--fg);overflow-wrap:anywhere}
-.apills{display:flex;gap:6px;flex:1;min-width:0}
-.ap{appearance:none;border:0;border-radius:6px;padding:9px 10px;font:700 15px/1.1 var(--f-ui);color:#fff;text-align:center;white-space:nowrap;letter-spacing:.02em;box-shadow:0 2px 6px #0005;cursor:default}
-button.ap{cursor:pointer} button.ap:hover{filter:brightness(1.12)} button.ap:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.ap small{font-size:.72em} .ap.wide{flex:1} .ap.full{flex:1;text-align:left} .ap.t{flex:0 0 auto;min-width:78px} .ap.sm{font-size:13px;padding:7px 12px} .ap em{font-style:normal;font-weight:500;opacity:.85;margin-left:8px;font-size:12px}
-.arow.sv .ap{flex:1} .arow.sv .adv-lbl{text-align:left;font-size:13px;flex:1.5}
-.adv-ok{background:#4ea66b} .adv-p1{background:#f2c94c;color:#2a1d00!important} .adv-p2{background:#a3332b} .adv-strong{background:#a3332b} .adv-dmg{background:#e0245e} .adv-obs{background:#7e2fa0}
-.alegend .adv-p1{background:#f2c94c} #advMeta.bad{color:var(--crit)} .alegend .adv-p2{background:#a3332b}
 .convs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:14px}
 .conv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px 14px}
 .conv h3{grid-column:1/-1;margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
@@ -546,7 +531,6 @@ body.wall .stile .sv{font-size:24px}
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard sections">
   <button type="button" role="tab" class="tab" data-tab="lw" id="tab-lw" aria-selected="true"><span>Lightning &amp; Wind</span><span class="tb" id="tbLW"></span></button>
-  <button type="button" role="tab" class="tab" data-tab="adv" id="tab-adv" aria-selected="false"><span>Advisories</span><span class="tb" id="tbAdv"></span></button>
   <button type="button" role="tab" class="tab" data-tab="temp" id="tab-temp" aria-selected="false"><span>Temperature</span><span class="tb" id="tbT"></span></button>
   <button type="button" role="tab" class="tab" data-tab="admin" id="tab-admin" aria-selected="false"><span>TAF/METAR</span><span class="tb" id="tbA"></span></button>
   <button type="button" role="tab" class="tab" data-tab="afd" id="tab-afd" aria-selected="false"><span>NWS Discussion</span><span class="tb" id="tbD"></span></button>
@@ -695,13 +679,6 @@ body.wall .stile .sv{font-size:24px}
     </tr></thead><tbody></tbody></table></div>
   </section>
 
-</div>
-
-<div class="dash" id="dashAdv" data-tab="adv" role="tabpanel" aria-labelledby="tab-adv">
-  <section class="panel" id="advCard">
-    <div class="ph"><h2>Advisories, watches &amp; warnings</h2><span class="meta" id="advMeta"></span></div>
-    <div class="advboard" id="advBody"></div>
-  </section>
 </div>
 
 <div class="dash" id="dashT" data-tab="temp" role="tabpanel" aria-labelledby="tab-temp">
@@ -867,11 +844,6 @@ body.wall .stile .sv{font-size:24px}
         <div class="fr"><label for="s_stations">METAR / TAF stations</label><input type="text" id="s_stations" placeholder="KXMR,KTTS,KCOF,KMLB"></div>
         <div class="fr"><label for="s_afdOffice">Forecast discussion office</label><input type="text" id="s_afdOffice" maxlength="3" placeholder="MLB"></div>
       </fieldset>
-      <fieldset><legend>Shared advisories board</legend>
-        <div class="fr"><label for="s_advUrl">Advisories server URL</label><input type="text" id="s_advUrl" placeholder="https://45ws-advisories.YOUR-NAME.workers.dev"></div>
-        <div class="fr"><label for="s_advKey">Team passcode</label><input type="password" id="s_advKey" autocomplete="off"></div>
-        <div class="hint">With both set, the Phase 1, severe weather and temp products you issue on the Advisories tab are shared with everyone using the same server and passcode. The passcode stays in this browser and is never included in exported team settings. Leave empty to keep the board in this browser only.</div>
-      </fieldset>
       <fieldset><legend>Alerts</legend>
         <div class="fr"><label>Signals</label><div><label class="chk"><input type="checkbox" id="s_sound">Sound</label><label class="chk"><input type="checkbox" id="s_notif">Desktop notification</label><label class="chk"><input type="checkbox" id="s_vib">Vibrate</label></div></div>
         <div class="fr"><label></label><div><button type="button" class="btn" id="btnTest">Test alert</button></div></div>
@@ -900,7 +872,7 @@ let RINGS = DEFAULT_RINGS;
 const viaProxy = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const DEFAULTS = {
   frzNear: 36, frzFreeze: 32, frzHard: 27, frzN: 2, frzMin: 10, frzHgt: 60, aFrz: true, tHrs: 12,
-  stations: "KXMR,KTTS,KCOF,KMLB", afdOffice: "MLB", advUrl: "", advKey: "",
+  stations: "KXMR,KTTS,KCOF,KMLB", afdOffice: "MLB",
   c2g: viaProxy ? "/api/c2g" : "https://codiapi-lightningc2g.rad.spaceforce.mil",
   c2c: viaProxy ? "/api/c2c" : "https://codiapi-lightningc2c.rad.spaceforce.mil",
   winds: viaProxy ? "/api/winds" : "https://codiapi-winds1.rad.spaceforce.mil",
@@ -917,7 +889,7 @@ const DEFAULTS = {
 };
 const LS = "capeLW.v1", TEAMK = LS+".team";
 // Settings layers: built-in defaults < team defaults (settings.json beside the page) < this browser's own changes
-const PER_USER = ["op","tower","logFilter","advKey"], API_KEYS = ["c2g","c2c","winds","efm"];
+const PER_USER = ["op","tower","logFilter"], API_KEYS = ["c2g","c2c","winds","efm"];
 function deepMerge(a,b){ if(b===undefined) return a; if(b===null || typeof b!=="object" || Array.isArray(b) || a===null || typeof a!=="object" || Array.isArray(a)) return structuredClone(b);
   const o={...a}; for(const k in b) o[k]=deepMerge(a[k], b[k]); return o; }
 function diffObj(o, base){ const d={}; for(const k in o){ if(JSON.stringify(o[k])!==JSON.stringify(base[k])) d[k]=o[k]; } return d; }
@@ -1835,7 +1807,7 @@ const dlg=$("#dlg");
 function fillForm(){ for(const k of ["c2g","c2c","winds","efm","dataService","efmLow","efmHigh","tz","pollL","pollW","window","buffer","units","towers","ksc","ccsfs","repeat","sfcMax","staleL","staleW","nwsNm"]) $("#s_"+k).value=S[k]; $("#s_demo").value=String(S.demo);
   for(const k of ["aC2G","aC2C","aNear","sound","notif","vib","aSfc","aAgl","etaOn","aEFM"]) $("#s_"+k).checked=!!S[k];
   $("#s_etaMin").value=S.etaMin; renderTeamStatus();
-  for(const k of ["frzNear","frzFreeze","frzHard","frzN","frzMin","frzHgt","stations","afdOffice","advUrl","advKey"]) $("#s_"+k).value=S[k]||""; $("#s_aFrz").checked=!!S.aFrz;
+  for(const k of ["frzNear","frzFreeze","frzHard","frzN","frzMin","frzHgt","stations","afdOffice"]) $("#s_"+k).value=S[k]||""; $("#s_aFrz").checked=!!S.aFrz;
   $("#s_rings").innerHTML = RINGS.map((r,i)=>`<label class="chk"><input type="checkbox" data-r="${i}" ${S.ringOff.includes(r.name)?"":"checked"}>${esc(r.name)}</label>`).join(""); }
 $("#btnSettings").onclick=()=>{ fillForm(); dlg.showModal(); };
 $("#btnSave").onclick=e=>{ e.preventDefault();
@@ -1854,7 +1826,6 @@ $("#btnSave").onclick=e=>{ e.preventDefault();
     S.frzN=Math.max(1,Math.round(S.frzN)); S.frzMin=Math.max(1,S.frzMin); S.aFrz=$("#s_aFrz").checked;
     S.stations=$("#s_stations").value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).join(",")||DEFAULTS.stations;
     S.afdOffice=($("#s_afdOffice").value.trim().toUpperCase()||"MLB").slice(0,3);
-    { const u0=S.advUrl+"|"+S.advKey; S.advUrl=$("#s_advUrl").value.trim().replace(/\/+$/,"").replace(/\/adv$/,""); S.advKey=$("#s_advKey").value.trim(); if(u0!==S.advUrl+"|"+S.advKey) setTimeout(()=>advPoll(true),0); }
     if(!S.aFrz) for(const a of [...alerts]) if(a.group==="temp") alerts.splice(alerts.indexOf(a),1);
     setTimeout(()=>{ renderTemp(); renderFcst(); if(advBefore!==S.stations+S.afdOffice){ pollAvwx(); pollAfd(); } },0); }
   for(const a of [...alerts]) if((a.group==="sfc"&&!S.aSfc)||(a.group==="agl"&&!S.aAgl)) alerts.splice(alerts.indexOf(a),1);
@@ -2355,7 +2326,7 @@ chartHover($("#fcChart"), renderFcChart);
 const STN_NM = { KXMR:"Cape Canaveral SFS Skid Strip", KTTS:"NASA Launch & Landing Facility", KCOF:"Patrick SFB", KMLB:"Melbourne Intl", KTIX:"Titusville", KXMR_:"" };
 const avwx = { metar:[], taf:[], at:0, err:"", src:"", timer:0 };
 const stnList = () => String(S.stations||DEFAULTS.stations).split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
-async function avwxGet(kind){ const ids=[...new Set([...stnList(),"KCOF"])].join(",");   // KCOF always: it drives the PSFB wind advisory
+async function avwxGet(kind){ const ids=stnList().join(",");
   const url=`https://aviationweather.gov/api/data/${kind}?ids=${ids}&format=json${kind==="metar"?"&hours=3":""}`;
   try{ const j=await getExt(url); avwx.src="aviationweather.gov"; return Array.isArray(j)? j : []; }
   catch(e){ if(SNAP.on){ const f=await snapFeed(kind); avwx.src="GitHub Actions collector"; return rowsOf(f.rows); } throw e; } }
@@ -2364,7 +2335,6 @@ async function pollAvwx(){ clearTimeout(avwx.timer);
   if(m.status==="fulfilled") avwx.metar=m.value; if(t.status==="fulfilled") avwx.taf=t.value;
   if(m.status==="fulfilled"||t.status==="fulfilled") avwx.at=Date.now();
   avwx.err = m.status==="rejected"? (m.reason&&m.reason.message||String(m.reason)) : t.status==="rejected"? "TAFs: "+(t.reason&&t.reason.message||String(t.reason)) : "";
-  if(typeof renderAdv==="function") try{ renderAdv(); }catch(e){}
   renderAvwx(); avwx.timer=setTimeout(pollAvwx, 5*60000); }
 $("#btnMtRefresh").onclick=()=>{ $("#mtMeta").textContent="Refreshing…"; pollAvwx(); };
 const obsT = m => (m.obsTime? m.obsTime*1000 : Date.parse(m.reportTime||m.receiptTime||""));
@@ -2408,12 +2378,12 @@ function renderAfd(){ const off=(S.afdOffice||"MLB").toUpperCase();
 function markAfdSeen(){ if(afd.id && afd.seen!==afd.id){ afd.seen=afd.id; try{ localStorage.setItem("45ws_afd_seen",afd.id); }catch(e){} } }
 
 /* ===== Tabs ===== */
-let curTab = (()=>{ try{ const t=localStorage.getItem("45ws_tab"); return ["lw","adv","temp","admin","afd","trop","snd","launch","conv"].includes(t)? t : "lw"; }catch(e){ return "lw"; } })();
-function setTab(t){ if(!["lw","adv","temp","admin","afd","trop","snd","launch","conv"].includes(t)) t="lw"; curTab=t;
+let curTab = (()=>{ try{ const t=localStorage.getItem("45ws_tab"); return ["lw","temp","admin","afd","trop","snd","launch","conv"].includes(t)? t : "lw"; }catch(e){ return "lw"; } })();
+function setTab(t){ if(!["lw","temp","admin","afd","trop","snd","launch","conv"].includes(t)) t="lw"; curTab=t;
   for(const b of document.querySelectorAll(".tab")){ const on=b.dataset.tab===t; b.setAttribute("aria-selected",String(on)); b.tabIndex=on?0:-1; }
   for(const [k,box] of Object.entries(TABBOX)) box.classList.toggle("on", k===t);
   try{ localStorage.setItem("45ws_tab",t); }catch(e){}
-  if(t==="afd") markAfdSeen(); if(t==="adv") setTimeout(renderAdv,0);
+  if(t==="afd") markAfdSeen();
   relayoutSoon(); renderTabBadges(); }
 function renderTabBadges(){ if(!T_READY) return; const lw=$("#tbLW"), tt=$("#tbT"), ad=$("#tbA"); if(!lw) return;
   const al=alerts.filter(a=>a.group!=="temp"), hot=al.some(SEVERE); lw.textContent=al.length? String(al.length) : ""; lw.className="tb"+(al.length? (hot?" crit":" warn") : "");
@@ -2638,98 +2608,14 @@ function renderXBadges(){ if(!X_READY) return; const tb=$("#tbTr"), sb=$("#tbSnd
 X_READY = true;
 function initX(){ renderTrop(); renderSnd(); renderLaunch(); setTimeout(()=>{ pollTrop(); pollSnd(); pollLaunch(); }, 2500); }
 
-/* ===== Advisories board: auto Phase 2 lightning, observed wind advisories; manual Phase 1 / severe / temp ===== */
-var A_READY = false;
-const PSFB_OBS = 25;   // kt, observed surface wind (sustained or gust in the KCOF METAR) advisory for PSFB
-const SEV_ITEMS = ["Thunderstorm","Tornado","Hail","Waterspout"], ADV_SITES = [["KSC","KSC"],["CCSFS","CCSFS"],["PSFB","PSFB"]];
-const ADVK = "45ws_adv_manual";
-let advMan = (()=>{ try{ return JSON.parse(localStorage.getItem(ADVK)||"{}")||{}; }catch(e){ return {}; } })();   // key -> {state, at}
-const advSave = () => { try{ localStorage.setItem(ADVK, JSON.stringify(advMan)); }catch(e){} };
-// Shared board: a small Cloudflare Worker (worker/advisories-worker.js in the repo) keeps the manual products for the whole team
-const advNet = { at:0, err:"", busy:false, timer:0, v:-1 };
-const advShared = () => !!((S.advUrl||"").trim() && (S.advKey||"").trim());
-async function advCall(method, body){ const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),15000);
-  try{ const r=await fetch(S.advUrl.replace(/\/+$/,"")+"/adv",{method, signal:ctl.signal, cache:"no-store", headers:{"X-Team-Key":S.advKey, ...(body?{"Content-Type":"application/json"}:{})}, body: body? JSON.stringify(body) : undefined});
-    let j=null; try{ j=await r.json(); }catch(e){} if(!r.ok) throw new Error((j&&j.error)||("HTTP "+r.status)); return j; } finally{ clearTimeout(to); } }
-function advApply(doc, quiet){ const items=(doc&&doc.items)||{};
-  if(!quiet) for(const k of new Set([...Object.keys(items),...Object.keys(advMan)])){ const was=!!advMan[k], now=!!items[k]; if(was===now) continue;
-    const what = k.startsWith("lt:")? "Phase 1 · "+k.slice(3) : k.startsWith("sv:")? k.slice(3).replace(":"," ") : "Temp · "+k.slice(3);
-    logEvent(k.startsWith("lt:")?"lightning":k.startsWith("tp:")?"temp":"nws", now?"Advisory issued (team)":"Advisory cancelled (team)", what, "shared board", now? (items[k].by||"") : ""); }
-  advMan=items; advNet.v=doc.v??advNet.v; advSave(); renderAdv(); }
-async function advPoll(first){ clearTimeout(advNet.timer); if(!advShared()){ advNet.err=""; renderAdv(); return; }
-  try{ const d=await advCall("GET"); advApply(d, first || advNet.v<0); advNet.at=Date.now(); advNet.err=""; }
-  catch(e){ advNet.err=e.message||String(e); }
-  renderAdv(); advNet.timer=setTimeout(advPoll, 15000); }
-async function advToggle(k, on){ const prev=advMan[k];
-  if(on) advMan[k]={state:1, at:Date.now(), by:opName()}; else delete advMan[k]; advSave(); renderAdv();
-  if(!advShared()) return true;
-  try{ const d=await advCall("POST",{key:k, on, by:opName()}); advApply(d, true); advNet.at=Date.now(); advNet.err=""; renderAdv(); return true; }
-  catch(e){ if(prev) advMan[k]=prev; else delete advMan[k]; advSave(); advNet.err=e.message||String(e); renderAdv(); return false; } }
-const advAuto = {};   // key -> {level, at}
-const t12 = t => { const d=new Date(t); let h=d.getHours(), m=pad(d.getMinutes()), ap=h>=12?"pm":"am"; h=h%12||12; return `${h}:${m} <small>${ap}</small>`; };
-function siteWind(site){ // highest observed level at a site, with the reading that set it
-  if(site==="PSFB"){ // Patrick SFB has no towers: use the KCOF METARs (and SPECIs) from the last 30 minutes
-    const cut=Date.now()-30*60000; let best=null;
-    for(const m of (typeof avwx!=="undefined"? avwx.metar : [])){ if((m.icaoId||m.stationId)!=="KCOF") continue; const t=obsT(m); if(!(t>=cut)) continue;
-      const pk=Math.max(num(m.wspd)||0, num(m.wgst)||0); if(!best||pk>best.pk) best={pk, t, metar:m}; }
-    if(!best) return {level:"ok"}; const lv = best.pk>=50? "damaging" : best.pk>=35? "strong" : best.pk>=PSFB_OBS? "obs" : "ok"; return {level:lv, ...best}; }
-  let best={level:"ok"}; for(const r of Object.values(towers)){ if(siteOf(r)!==site || !hasWind(r)) continue; const L=effLevel(r.key); if(RANK[L]>RANK[best.level==="obs"?"watch":best.level]) best={level:L, tower:r.tower, hgt:r.hgt}; }
-  return best; }
-const WIND_TXT = { watch:["OBSERVED SUSTAINED","18kt+ (1-min avg)","adv-obs"], obs:["OBSERVED SURFACE",`${PSFB_OBS}kt - 34kt`,"adv-obs"], strong:["STRONG","35kt - 49kt","adv-strong"], damaging:["DAMAGING","50kt +","adv-dmg"] };
-function advTrack(key, level, label){ const cur=advAuto[key];
-  if(level && level!=="ok"){ if(!cur || cur.level!==level){ const up=!cur || (RANK[level==="obs"?"watch":level]||1) > (RANK[cur.level==="obs"?"watch":cur.level]||1);
-      advAuto[key]={level, at: up||!cur? Date.now() : cur.at}; if(A_READY) logEvent(key.startsWith("lt:")?"lightning":"wind", "Advisory "+(cur?"changed":"issued"), label, level==="phase2"?"Phase 2 (observed lightning)":(WIND_TXT[level]||[level])[0]+" "+((WIND_TXT[level]||[])[1]||"")); } }
-  else if(cur){ delete advAuto[key]; if(A_READY) logEvent(key.startsWith("lt:")?"lightning":"wind", "Advisory cancelled", label, "Conditions no longer observed"); } }
-function advCount(){ let n=0; for(const r of RINGS) if(advAuto["lt:"+r.name] || (advMan["lt:"+r.name]||{}).state) n++;
-  for(const [s] of ADV_SITES){ if(advAuto["wd:"+s]) n++; for(const it of SEV_ITEMS) if((advMan[`sv:${s}:${it}`]||{}).state) n++; if((advMan["tp:"+s]||{}).state || (s!=="PSFB" && tempAdv(s))) n++; } return n; }
-function tempAdv(site){ try{ const x=siteSummary(tRows())[site]; return x && x.lvl!=="ok"? x : null; }catch(e){ return null; } }
-function renderAdv(){ if(!A_READY) return; const now=Date.now(), W=S.window*60000;
-  // lightning: Phase 2 auto while a ring has lightning in it
-  for(const r of RINGS){ let last=0, first=Infinity; for(const s of strikes.values()) if(now-s.t<=W && s.inR.includes(r.name)){ last=Math.max(last,s.t); first=Math.min(first,s.t); }
-    const was=!!advAuto["lt:"+r.name]; advTrack("lt:"+r.name, last? "phase2" : "ok", r.name);
-    if(last){ const a=advAuto["lt:"+r.name]; a.until=last+W; if(!was) a.at=first; } }   // issued at the first strike in the ring
-  for(const [s] of ADV_SITES){ const w=siteWind(s); advTrack("wd:"+s, w.level, s+" winds"); if(advAuto["wd:"+s]) advAuto["wd:"+s].src=w; }
-  const box=$("#advBody"); if(!box || !box.offsetParent){ renderAdvBadge(); return; }
-  const pill=(cls,txt,key,title)=>`<button type="button" class="ap ${cls}"${key?` data-k="${esc(key)}"`:""}${title?` title="${esc(title)}"`:""}>${txt}</button>`;
-  const ORDER=["MID-COURSE RADAR","KSC LANDING","KSC INDUSTRIAL","CX-39 A/B","VAB/BFF","CX-41/VIF-G/VIF-A","CX-37/ASOC/LPF","CX-20/16/14/LZ","CX-36/46","CAPE CENTRAL","PORT AREA","PSFB","ASTROTECH","CIDCO PARK"];
-  const rk=r=>{ const i=ORDER.indexOf(String(r.name).toUpperCase()); return i<0? 99 : i; };
-  const lt = [...RINGS].sort((a,b)=>rk(a)-rk(b)).map(r=>{ const a=advAuto["lt:"+r.name], m=advMan["lt:"+r.name];
-      const st = a? `<span class="ap adv-p2 wide">PHASE 2</span><span class="ap adv-p2 t">${t12(a.at)}</span><span class="ap adv-p2 t" title="All clear if no more strikes">${t12(a.until)}</span>`
-        : m&&m.state? pill("adv-p1 wide","PHASE 1"+(m.by&&m.by!=="—"?` <small>${esc(m.by)}</small>`:""),"lt:"+r.name,"Click to cancel Phase 1")+`<span class="ap adv-p1 t">${t12(m.at)}</span><span class="ap adv-p1 t">UFN</span>`
-        : pill("adv-ok wide","NOT ACTIVE","lt:"+r.name,"Click to issue Phase 1 (forecast lightning)");
-      return `<div class="arow"><span class="an">${esc(r.name)}</span><div class="apills">${st}</div></div>`; }).join("");
-  const sev = ADV_SITES.map(([s,lab])=>`<div class="ahd">${lab}</div>`+SEV_ITEMS.map(it=>{ const k=`sv:${s}:${it}`, m=advMan[k];
-      return `<div class="arow sv"><span class="ap adv-lbl ${m&&m.state?"adv-dmg":"adv-ok"}">${it.toUpperCase()}</span>${m&&m.state? pill("adv-dmg",`ACTIVE · ${t12(m.at)}`,k,"Click to cancel") : pill("adv-ok","NOT ACTIVE",k,"Click to issue")}</div>`; }).join("")).join("");
-  const wd = ADV_SITES.map(([s,lab])=>{ const a=advAuto["wd:"+s];
-      if(!a) return `<div class="ahd">${lab}</div><div class="arow"><span class="ap adv-ok full">NOT ACTIVE</span></div>`;
-      const [name,range,cls]=WIND_TXT[a.level]||[a.level,"","adv-obs"], src=a.src&&a.src.metar? `KCOF ${hhmmZ(a.src.t)} · ${a.src.metar.wspd??"?"}${a.src.metar.wgst?"G"+a.src.metar.wgst:""} kt` : a.src&&a.src.tower? `Tower ${a.src.tower}${a.src.hgt!=null?" · "+Math.round(a.src.hgt)+" ft":""}${a.src.pk!=null?" · peak "+fmt(a.src.pk,0)+" kt":""}` : "";
-      return `<div class="ahd">${lab}</div><div class="arow"><span class="ap ${cls} wide" title="${esc(src)}">${name}</span><span class="ap ${cls} t">${t12(a.at)}</span><span class="ap ${cls} t">UFN</span></div><div class="arow"><span class="ap ${cls} full sm">${range}${src?` <em>${esc(src)}</em>`:""}</span></div>`; }).join("");
-  const tp = ADV_SITES.map(([s,lab])=>{ const x = s!=="PSFB"? tempAdv(s) : null, m=advMan["tp:"+s];
-      if(x) return `<div class="ahd">${lab}</div><div class="arow"><span class="ap ${x.lvl==="hard"?"adv-dmg":x.lvl==="freeze"?"adv-strong":"adv-p1"} full">${TL[x.lvl].name.toUpperCase()} · ${fmtT(x.cold.tmp,0)}°F</span></div>`;
-      return `<div class="ahd">${lab}</div><div class="arow">${m&&m.state? pill("adv-strong full",`FREEZE ADVISORY · ${t12(m.at)}`,"tp:"+s,"Click to cancel") : pill("adv-ok full","NOT ACTIVE","tp:"+s,"Click to issue")}</div>`; }).join("");
-  box.innerHTML = `<div class="acol"><h3>Lightning</h3><div class="alegend"><span><i class="adv-p1"></i>Phase 1</span><span><i class="adv-p2"></i>Phase 2</span></div>${lt}</div>
-    <div class="acol"><h3>Severe weather</h3>${sev}</div>
-    <div class="acol"><h3>Wind</h3>${wd}<h3 class="h2nd">Temp</h3>${tp}</div>`;
-  box.querySelectorAll("[data-k]").forEach(b=>b.onclick=async()=>{ const k=b.dataset.k, on=!(advMan[k]&&advMan[k].state);
-    const what = k.startsWith("lt:")? "Phase 1 · "+k.slice(3) : k.startsWith("sv:")? k.slice(3).replace(":"," ") : "Temp · "+k.slice(3);
-    if(await advToggle(k,on)) logEvent(k.startsWith("lt:")?"lightning":k.startsWith("tp:")?"temp":"nws", on?"Advisory issued":"Advisory cancelled", what, advShared()? "shared board" : "this browser only", opName()); });
-  const sh = !advShared()? "manual products are saved in this browser only (set up the shared board in Settings)"
-    : advNet.err? `⚠ shared board unreachable: ${advNet.err}` : advNet.at? `shared with the team · synced ${hhmmZ(advNet.at)}` : "connecting to the shared board…";
-  $("#advMeta").textContent = `${advCount()} active · Phase 2 and observed winds are automatic · click a box to issue or cancel the others · ${sh}`;
-  $("#advMeta").classList.toggle("bad", !!(advShared() && advNet.err));
-  renderAdvBadge(); }
-function renderAdvBadge(){ const b=$("#tbAdv"); if(!b) return; const n=advCount(), hot=Object.keys(advAuto).length; b.textContent=n? String(n) : ""; b.className="tb"+(n? (hot?" crit":" warn") : ""); }
-A_READY = true;
-setInterval(()=>{ try{ renderAdv(); }catch(e){} }, 5000);
-setTimeout(()=>advPoll(true), 1200);
 
 /* ===== Customizable card layout (per viewer, saved in this browser) ===== */
 const LAYOUT_KEY="45ws_layout_v1";
 const CARDS={lightPanel:"Data viewer", ringsCard:"Ring status", logCard:"Strike log", tdCard:"Tower detail", tmapCard:"Wind tower map", netCard:"Wind trend", "wp-KSC":"Kennedy towers", "wp-CCSFS":"Cape towers", "wp-OTHER":"Other towers", evPanel:"Event log",
   tempCard:"Tower temperatures", fcCard:"NWS forecast lows", tTrendCard:"Temperature trend", metarCard:"METARs", tafCard:"TAFs", afdCard:"Forecast discussion",
-  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", smgCard:"SMG Skew-T image", launchCard:"Launch schedule", convCard:"Unit conversions", advCard:"Advisories board"};
-const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", smgCard:"snd", launchCard:"launch", convCard:"conv", advCard:"adv"};
-const TABBOX={lw:$("#dash"), temp:$("#dashT"), admin:$("#dashA"), afd:$("#dashD"), trop:$("#dashTr"), snd:$("#dashSnd"), launch:$("#dashLn"), conv:$("#dashCv"), adv:$("#dashAdv")};
+  tropCard:"Active storms", twoCard:"Tropical outlook", skewCard:"Skew-T", sidxCard:"Key levels & indices", smgCard:"SMG Skew-T image", launchCard:"Launch schedule", convCard:"Unit conversions"};
+const CARD_TAB={tempCard:"temp", fcCard:"temp", tTrendCard:"temp", metarCard:"admin", tafCard:"admin", afdCard:"afd", tropCard:"trop", twoCard:"trop", skewCard:"snd", sidxCard:"snd", smgCard:"snd", launchCard:"launch", convCard:"conv"};
+const TABBOX={lw:$("#dash"), temp:$("#dashT"), admin:$("#dashA"), afd:$("#dashD"), trop:$("#dashTr"), snd:$("#dashSnd"), launch:$("#dashLn"), conv:$("#dashCv")};
 const boxOf = id => TABBOX[CARD_TAB[id]||"lw"];
 const LAYOUT_DEF={order:Object.keys(CARDS), span:{lightPanel:6, ringsCard:6, logCard:12, tdCard:6, tmapCard:6, "wp-KSC":6, "wp-CCSFS":6, tempCard:7, fcCard:5, metarCard:6, tafCard:6, tropCard:6, twoCard:6, skewCard:7, sidxCard:5}, h:{}, hide:[]};
 let LAY=(()=>{ try{ const o=JSON.parse(localStorage.getItem(LAYOUT_KEY)||"null"); if(o && Array.isArray(o.order)) return {order:o.order, span:o.span||{}, h:o.h||{}, hide:o.hide||[]}; }catch(e){} return structuredClone(LAYOUT_DEF); })();
